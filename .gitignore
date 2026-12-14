@@ -1,0 +1,8 @@
+# XcodeGen で生成するのでコミットしない
+*.xcodeproj/
+build/
+Payload/
+*.ipa
+.DS_Store
+xcuserdata/
+DerivedData/

@@ -1,0 +1,54 @@
+name: Build unsigned IPA
+
+# main への push と、手動実行（Actions タブの Run workflow）でビルドする。
+# 生成した未署名 IPA はアーティファクトとしてダウンロードし、SideStore で入れる。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project AudioSeparater.xcodeproj \
+            -scheme AudioSeparater \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload AudioSeparater-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r AudioSeparater-unsigned.ipa Payload
+          ls -lh AudioSeparater-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioSeparater-unsigned-ipa
+          path: AudioSeparater-unsigned.ipa
+          if-no-files-found: error

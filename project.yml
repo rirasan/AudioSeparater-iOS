@@ -1,0 +1,46 @@
+# XcodeGen 用プロジェクト定義
+# GitHub Actions 上で `xcodegen generate` を実行して .xcodeproj を生成する。
+# ローカルに Mac がなくても、この YAML だけでプロジェクト構成を管理できる。
+name: AudioSeparater
+options:
+  bundleIdPrefix: com.rirasan
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  AudioSeparater:
+    type: application
+    platform: iOS
+    sources:
+      - path: AudioSeparater
+        excludes:
+          # Info.plist は手書きのものを使うので、リソースとしてコピーさせない
+          - "Resources/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rirasan.AudioSeparater
+        INFOPLIST_FILE: AudioSeparater/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 未署名ビルド前提（SideStore が実機インストール時に再署名する）
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ENABLE_PREVIEWS: "NO"
+
+schemes:
+  AudioSeparater:
+    build:
+      targets:
+        AudioSeparater: all
+    run:
+      config: Debug
+    archive:
+      config: Release
